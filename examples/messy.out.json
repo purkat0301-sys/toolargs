@@ -1,0 +1,11 @@
+{
+  "city": "Oslo",
+  "days": 5,
+  "units": "metric",
+  "include": [
+    "wind"
+  ],
+  "options": {
+    "hourly": true
+  }
+}

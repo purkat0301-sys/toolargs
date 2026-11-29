@@ -1,0 +1,6 @@
+The tool arguments were not valid. Call the tool again with these fixed:
+- $.city: missing required property 'city' (type string; City name in English)
+- $.days: 30 is not at most 14 [Forecast length in days]
+- $.units: "kelvin" is not one of ["metric", "imperial"]
+- $.include[0]: "snow" is not one of ["wind", "rain", "uv"]
+- $.options.hourly: expected boolean, got string "sometimes"

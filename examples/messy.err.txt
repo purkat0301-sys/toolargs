@@ -1,0 +1,7 @@
+repaired  $.days: string-to-integer: "5" -> 5
+repaired  $.units: enum-spelling: "Metric" -> "metric"
+repaired  $.include: wrap-in-array: "wind" -> ["wind"]
+repaired  $.options: json-string-to-object: "{\"hourly\": \"true\"}" -> {"hourly": "true"}
+repaired  $.options.hourly: string-to-boolean: "true" -> true
+repaired  $.note: drop-unknown-property: removed null
+repaired  $.request_id: drop-unknown-property: removed 81

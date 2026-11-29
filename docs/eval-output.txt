@@ -1,0 +1,54 @@
+$ python eval/suite.py <JSON-Schema-Test-Suite>/validation/tests
+file                     groups run  skipped  cases ok  cases wrong
+type                             12        0        80            0
+enum                             17        0        55            0
+const                            17        0        54            0
+properties                        5        1        20            0
+required                          5        0        18            0
+additionalProperties              5        4         8            0
+items                             5        9        12            0
+minItems                          2        0         6            0
+maxItems                          2        0         6            0
+uniqueItems                       2        4        39            0
+minLength                         2        0         7            0
+maxLength                         2        0         7            0
+pattern                           4        0        13            2
+minimum                           3        0        15            0
+maximum                           3        0        12            0
+multipleOf                        6        0        13            0
+anyOf                             8        0        18            0
+oneOf                            11        0        27            0
+allOf                            12        0        30            0
+not                               8        1        38            0
+boolean_schema                    2        0        18            0
+ref                              12       11        30            0
+infinite-loop-detection           1        0         2            0
+default                           3        0         7            0
+
+groups left out because they are for other drafts (compatibility field, version 2020): 36
+groups run: 149, skipped: 30  (skipped because of: {'prefixItems': 14, 'format/external-schema tags': 6, 'patternProperties': 3, 'unevaluatedProperties': 2, 'propertyNames': 1, 'dependentSchemas': 1, 'if': 1, 'then': 1, 'else': 1})
+cases: 537, agree with the suite: 535, disagree: 2
+  DISAGREE pattern: pattern with Unicode property escape requires unicode mode / Digits do not match: expected valid=False, got True
+  DISAGREE pattern: pattern with Unicode property escape / an invalid case where the string contains digits: expected valid=False, got True
+
+$ python eval/random_eval.py 20000
+(A) validator vs jsonschema: 20000 random schema/instance pairs (11725 valid, 8275 invalid): disagreements 0
+
+(B) repair on plain schemas. A valid instance comes back unchanged: 10638/10638
+    result.ok agrees with jsonschema on the repaired value: 4068/4068
+    corruption (my labels)    tried  exact  other-valid  left invalid
+    array-as-json-string        218    218            0             0
+    bool-as-string              321    321            0             0
+    enum-case                   304    304            0             0
+    extra-key                   757    757            0             0
+    int-as-string               446    446            0             0
+    lone-value                   45     45            0             0
+    number-as-string            211    211            0             0
+    object-as-json-string       531    531            0             0
+    optional-null              1235   1235            0             0
+
+(C) values that only look repairable ("1,000", "yes", 1 for a boolean, "3.5" for an integer, a wrong enum word, ...): they must stay invalid
+    integer   tried   896   repaired into a valid value: 0
+    number    tried   432   repaired into a valid value: 0
+    boolean   tried   684   repaired into a valid value: 0
+    enum      tried   628   repaired into a valid value: 0

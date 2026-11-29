@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "city": {"type": "string", "description": "City name in English"},
+    "days": {"type": "integer", "minimum": 1, "maximum": 14, "description": "Forecast length in days"},
+    "units": {"type": "string", "enum": ["metric", "imperial"]},
+    "include": {"type": "array", "items": {"type": "string", "enum": ["wind", "rain", "uv"]}},
+    "options": {
+      "type": "object",
+      "properties": {"hourly": {"type": "boolean"}, "alerts": {"type": "boolean"}},
+      "additionalProperties": false
+    }
+  },
+  "required": ["city", "units"],
+  "additionalProperties": false
+}

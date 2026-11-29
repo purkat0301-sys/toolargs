@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toolargs"
+version = "0.1.0"
+description = "Validate and repair LLM tool-call arguments against a JSON Schema: coerce '5' to 5, JSON strings to objects, fix enum case, and write error messages a model can act on. Zero dependencies; checked against jsonschema."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "MuhammetAli Ferhat" }]
+keywords = ["llm", "tool-calling", "json-schema", "mcp", "function-calling", "validation", "coercion", "agents"]
+classifiers = ["License :: OSI Approved :: MIT License", "Programming Language :: Python :: 3"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[project.scripts]
+toolargs = "toolargs.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

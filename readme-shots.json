@@ -1,0 +1,7 @@
+{
+  "shots": [
+    {"output": "docs/repair.svg", "command": ["sh", "-c", "toolargs check examples/weather.schema.json examples/messy.json 2>&1"], "show": "toolargs check examples/weather.schema.json examples/messy.json", "expect_exit": 0, "cols": 110},
+    {"output": "docs/feedback.svg", "command": ["sh", "-c", "toolargs check examples/weather.schema.json examples/broken.json 2>&1"], "show": "toolargs check examples/weather.schema.json examples/broken.json", "expect_exit": 1, "cols": 110},
+    {"output": "docs/eval.svg", "command": ["sh", "-c", "sed -n '/^groups left out/,$p' docs/eval-output.txt | sed -n '1,6p;/^\\$ python eval\\/random/,$p'"], "show": "python eval/suite.py ... ; python eval/random_eval.py 20000", "expect_exit": 0, "cols": 130}
+  ]
+}

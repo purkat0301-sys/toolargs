@@ -1,0 +1,6 @@
+valid: False
+repaired: ['$.days: string-to-integer: "30" -> 30']
+The arguments for get_forecast were not valid. Call the tool again with these fixed:
+- $.days: 30 is not at most 14 [Forecast length in days]
+- $.units: "kelvin" is not one of ["metric", "imperial"]
+(Already corrected automatically: $.days string-to-integer)

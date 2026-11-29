@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="691" height="214" viewBox="0 0 691 214" role="img" aria-label="Terminal screenshot: toolargs check examples/weather.schema.json examples/broken.json">
+<metadata>readme-shots 0.1.0; output-sha256=2f46032101dc1985; command=toolargs check examples/weather.schema.json examples/broken.json</metadata>
+<rect width="691" height="214" rx="10" fill="#1e1e2e" stroke="#3a3a4d"/>
+<path d="M0 38 V10 a10 10 0 0 1 10 -10 H681 a10 10 0 0 1 10 10 V38 Z" fill="#2b2b3c"/>
+<circle cx="20" cy="19" r="6" fill="#ff5f56"/>
+<circle cx="40" cy="19" r="6" fill="#ffbd2e"/>
+<circle cx="60" cy="19" r="6" fill="#27c93f"/>
+<text x="18" y="70" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" textLength="554.4" lengthAdjust="spacing"><tspan fill="#7ee787" font-weight="bold">$ </tspan><tspan fill="#d8dee9" font-weight="bold">toolargs check examples/weather.schema.json examples/broken.json</tspan></text>
+<text x="18" y="90" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" fill="#d8dee9" textLength="604.8" lengthAdjust="spacing"><tspan fill="#d8dee9">The tool arguments were not valid. Call the tool again with these fixed:</tspan></text>
+<text x="18" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" fill="#d8dee9" textLength="655.2" lengthAdjust="spacing"><tspan fill="#d8dee9">- $.city: missing required property 'city' (type string; City name in English)</tspan></text>
+<text x="18" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" fill="#d8dee9" textLength="470.4" lengthAdjust="spacing"><tspan fill="#d8dee9">- $.days: 30 is not at most 14 [Forecast length in days]</tspan></text>
+<text x="18" y="150" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" fill="#d8dee9" textLength="470.4" lengthAdjust="spacing"><tspan fill="#d8dee9">- $.units: "kelvin" is not one of ["metric", "imperial"]</tspan></text>
+<text x="18" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" fill="#d8dee9" textLength="495.6" lengthAdjust="spacing"><tspan fill="#d8dee9">- $.include[0]: "snow" is not one of ["wind", "rain", "uv"]</tspan></text>
+<text x="18" y="190" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" fill="#d8dee9" textLength="504.0" lengthAdjust="spacing"><tspan fill="#d8dee9">- $.options.hourly: expected boolean, got string "sometimes"</tspan></text>
+</svg>
