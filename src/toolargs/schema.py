@@ -1,12 +1,14 @@
 """A validator for the part of JSON Schema that tool-call arguments use.
 
 Supported: type (incl. lists and OpenAPI `nullable`), enum, const, properties, required,
-additionalProperties (bool or schema), items, minItems, maxItems, uniqueItems, minLength,
-maxLength, pattern, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf,
-anyOf, oneOf, allOf, not, and local `$ref` (`#/$defs/x`, `#/definitions/x`, `#`).
+additionalProperties (bool or schema), patternProperties, propertyNames, minProperties,
+maxProperties, dependentRequired, dependentSchemas, items, prefixItems, contains (with
+minContains / maxContains), minItems, maxItems, uniqueItems, minLength, maxLength, pattern,
+minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, anyOf, oneOf, allOf, not,
+if / then / else, and local `$ref` (`#/$defs/x`, `#/definitions/x`, `#`).
 
-Keywords that change what is valid but are not supported (patternProperties, if/then/else,
-prefixItems, contains, dependentRequired, propertyNames, unevaluated*, ...) are listed in
+Keywords that change what is valid but are not supported (unevaluated*, $dynamicRef, the
+pre-2019 `dependencies` and array-form `items` / `additionalItems`, ...) are listed in
 `unsupported_keywords(schema)`; the validator ignores them, as JSON Schema says to do with
 keywords it does not know, so it can accept what a full validator would reject.
 """
@@ -20,11 +22,12 @@ from dataclasses import dataclass
 from typing import Any
 
 UNSUPPORTED = frozenset({
-    "patternProperties", "if", "then", "else", "prefixItems", "contains", "minContains", "maxContains",
-    "dependentRequired", "dependentSchemas", "dependencies", "propertyNames", "unevaluatedProperties",
-    "unevaluatedItems", "$dynamicRef", "$recursiveRef", "additionalItems", "minProperties", "maxProperties",
+    "dependencies", "unevaluatedProperties", "unevaluatedItems", "$dynamicRef", "$recursiveRef", "additionalItems",
     "contentSchema",
 })
+SUBSCHEMA_KEYS = ("items", "additionalProperties", "not", "if", "then", "else", "contains", "propertyNames")
+SUBSCHEMA_LISTS = ("anyOf", "oneOf", "allOf", "prefixItems")
+SUBSCHEMA_MAPS = ("properties", "$defs", "definitions", "patternProperties", "dependentSchemas")
 
 
 class SchemaError(Exception):
@@ -131,17 +134,37 @@ def unsupported_keywords(schema: Any, _seen=None) -> set[str]:
             except re.error:
                 found.add("pattern (not a Python regular expression)")
         for k, v in schema.items():
-            if k in UNSUPPORTED and k not in ("properties",):
+            if k in UNSUPPORTED:
                 found.add(k)
-            if k in ("properties", "$defs", "definitions") and isinstance(v, dict):
+            if k == "items" and isinstance(v, list):
+                found.add("items (array form, before draft 2020-12)")
+            if k == "patternProperties" and isinstance(v, dict):
+                for pat in v:
+                    if _regex(pat) is None:
+                        found.add("patternProperties (not a Python regular expression)")
+            if k in SUBSCHEMA_MAPS and isinstance(v, dict):
                 for sub in v.values():
                     found |= unsupported_keywords(sub)
-            elif k in ("items", "additionalProperties", "not") and isinstance(v, (dict,)):
+            elif k in SUBSCHEMA_KEYS and isinstance(v, dict):
                 found |= unsupported_keywords(v)
-            elif k in ("anyOf", "oneOf", "allOf") and isinstance(v, list):
+            elif k in SUBSCHEMA_LISTS and isinstance(v, list):
                 for sub in v:
                     found |= unsupported_keywords(sub)
     return found
+
+
+def _regex(pattern: str):
+    try:
+        return re.compile(pattern)
+    except (re.error, TypeError):
+        return None
+
+
+def _count(schema: dict, key: str) -> int | None:
+    v = schema.get(key)
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or (isinstance(v, float) and not v.is_integer()):
+        return None
+    return int(v)
 
 
 def validate(instance: Any, schema: Any, root: dict | None = None, path: tuple = (), _depth: int = 0) -> list[Problem]:
@@ -192,10 +215,22 @@ def validate(instance: Any, schema: Any, root: dict | None = None, path: tuple =
             out.append(Problem(path, "maxItems", f"{len(instance)} items, at most {schema['maxItems']} allowed"))
         if schema.get("uniqueItems") is True and any(equal(instance[i], instance[j]) for i in range(len(instance)) for j in range(i + 1, len(instance))):
             out.append(Problem(path, "uniqueItems", "items must all be different"))
+        prefix = schema.get("prefixItems") if isinstance(schema.get("prefixItems"), list) else []
+        for i, (item, sub) in enumerate(zip(instance, prefix)):
+            out += validate(item, sub, root, path + (i,), _depth + 1)
         items = schema.get("items")
         if isinstance(items, (dict, bool)):
-            for i, item in enumerate(instance):
+            for i, item in enumerate(instance[len(prefix):], start=len(prefix)):
                 out += validate(item, items, root, path + (i,), _depth + 1)
+        if "contains" in schema and isinstance(schema["contains"], (dict, bool)):
+            hits = sum(1 for item in instance if not validate(item, schema["contains"], root, path, _depth + 1))
+            lo = _count(schema, "minContains")
+            lo = 1 if lo is None else lo
+            hi = _count(schema, "maxContains")
+            if hits < lo:
+                out.append(Problem(path, "contains", f"{hits} item(s) match the required shape, at least {lo} needed"))
+            if hi is not None and hits > hi:
+                out.append(Problem(path, "maxContains", f"{hits} items match the shape, at most {hi} allowed"))
     if isinstance(instance, dict):
         props = schema.get("properties") if isinstance(schema.get("properties"), dict) else {}
         for name in schema.get("required", []) if isinstance(schema.get("required"), list) else []:
@@ -204,9 +239,37 @@ def validate(instance: Any, schema: Any, root: dict | None = None, path: tuple =
         for name, sub in props.items():
             if name in instance:
                 out += validate(instance[name], sub, root, path + (name,), _depth + 1)
+        pats = schema.get("patternProperties") if isinstance(schema.get("patternProperties"), dict) else {}
+        compiled = [(rx, sub) for p, sub in pats.items() if (rx := _regex(p)) is not None]
+        matched: set = set()
+        for name in instance:
+            for rx, sub in compiled:
+                if rx.search(name):
+                    matched.add(name)
+                    out += validate(instance[name], sub, root, path + (name,), _depth + 1)
+        if "propertyNames" in schema and isinstance(schema["propertyNames"], (dict, bool)):
+            for name in instance:
+                if validate(name, schema["propertyNames"], root, path, _depth + 1):
+                    out.append(Problem(path + (name,), "propertyNames", f"property name '{name}' is not allowed"))
+        lo, hi = _count(schema, "minProperties"), _count(schema, "maxProperties")
+        if lo is not None and len(instance) < lo:
+            out.append(Problem(path, "minProperties", f"{len(instance)} properties, at least {lo} needed"))
+        if hi is not None and len(instance) > hi:
+            out.append(Problem(path, "maxProperties", f"{len(instance)} properties, at most {hi} allowed"))
+        dreq = schema.get("dependentRequired") if isinstance(schema.get("dependentRequired"), dict) else {}
+        for trigger, needed in dreq.items():
+            if trigger in instance and isinstance(needed, list):
+                for name in needed:
+                    if name not in instance:
+                        out.append(Problem(path + (name,), "dependentRequired",
+                                           f"missing property '{name}', required when '{trigger}' is given", [name]))
+        dsch = schema.get("dependentSchemas") if isinstance(schema.get("dependentSchemas"), dict) else {}
+        for trigger, sub in dsch.items():
+            if trigger in instance:
+                out += validate(instance, sub, root, path, _depth + 1)
         ap = schema.get("additionalProperties", True)
         for name in instance:
-            if name in props:
+            if name in props or name in matched:
                 continue
             if ap is False:
                 out.append(Problem(path + (name,), "additionalProperties", f"unexpected property '{name}'", sorted(props)))
@@ -234,6 +297,10 @@ def validate(instance: Any, schema: Any, root: dict | None = None, path: tuple =
             out.append(Problem(path, "oneOf", f"matches {n} of the allowed shapes, it must match exactly one"))
     if "not" in schema and not validate(instance, schema["not"], root, path, _depth + 1):
         out.append(Problem(path, "not", "matches a shape that is not allowed"))
+    if "if" in schema and isinstance(schema["if"], (dict, bool)):
+        branch = "then" if not validate(instance, schema["if"], root, path, _depth + 1) else "else"
+        if isinstance(schema.get(branch), (dict, bool)):
+            out += validate(instance, schema[branch], root, path, _depth + 1)
     return out
 
 

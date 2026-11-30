@@ -52,3 +52,46 @@ $ python eval/random_eval.py 20000
     number    tried   432   repaired into a valid value: 0
     boolean   tried   684   repaired into a valid value: 0
     enum      tried   628   repaired into a valid value: 0
+
+# 0.2.0, 2026-11-30, suite commit e2a68a1
+$ python eval/suite.py <JSON-Schema-Test-Suite>/validation/tests
+file                     groups run  skipped  cases ok  cases wrong
+type                             12        0        80            0
+enum                             17        0        55            0
+const                            17        0        54            0
+properties                        6        0        28            0
+required                          5        0        18            0
+additionalProperties              9        0        21            0
+items                            14        0        40            0
+minItems                          2        0         6            0
+maxItems                          2        0         6            0
+uniqueItems                       6        0        65            0
+minLength                         2        0         7            0
+maxLength                         2        0         7            0
+pattern                           4        0        13            2
+minimum                           3        0        15            0
+maximum                           3        0        12            0
+multipleOf                        6        0        13            0
+anyOf                             8        0        18            0
+oneOf                            11        0        27            0
+allOf                            12        0        30            0
+not                               8        1        38            0
+boolean_schema                    2        0        18            0
+ref                              16        7        38            0
+infinite-loop-detection           1        0         2            0
+default                           3        0         7            0
+patternProperties                 6        0        25            1
+if-then-else                     12        0        30            0
+dependentRequired                 4        0        20            0
+dependentSchemas                  4        0        20            0
+propertyNames                     6        0        22            0
+minProperties                     2        0        10            0
+maxProperties                     3        0        10            0
+contains                         20        0        68            0
+
+groups left out because they are for other drafts (compatibility field, version 2020): 46
+groups run: 228, skipped: 8  (skipped because of: {'format/external-schema tags': 6, 'unevaluatedProperties': 2})
+cases: 826, agree with the suite: 823, disagree: 3
+  DISAGREE pattern: pattern with Unicode property escape requires unicode mode / Digits do not match: expected valid=False, got True
+  DISAGREE pattern: pattern with Unicode property escape / an invalid case where the string contains digits: expected valid=False, got True
+  DISAGREE patternProperties: patternProperties with Unicode property escape / Unicode letter property name matches but value type is incorrect: expected valid=False, got True

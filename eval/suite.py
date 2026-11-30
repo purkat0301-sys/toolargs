@@ -20,7 +20,10 @@ from toolargs.schema import UNSUPPORTED  # noqa: E402
 
 FILES = ["type", "enum", "const", "properties", "required", "additionalProperties", "items", "minItems", "maxItems",
          "uniqueItems", "minLength", "maxLength", "pattern", "minimum", "maximum", "multipleOf", "anyOf", "oneOf",
-         "allOf", "not", "boolean_schema", "ref", "infinite-loop-detection", "default"]
+         "allOf", "not", "boolean_schema", "ref", "infinite-loop-detection", "default",
+         # added in 0.2.0
+         "prefixItems", "patternProperties", "if-then-else", "dependentRequired", "dependentSchemas", "propertyNames",
+         "minProperties", "maxProperties", "contains", "minContains", "maxContains"]
 BLOCK = UNSUPPORTED | {"$id", "$anchor", "$dynamicAnchor", "$dynamicRef", "$vocabulary", "$comment_", "format_"}
 
 

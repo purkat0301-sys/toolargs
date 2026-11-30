@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from .schema import Problem, SchemaError, equal, is_type, resolve, type_name, types_of, unsupported_keywords, validate
+from .schema import Problem, SchemaError, _regex, equal, is_type, resolve, type_name, types_of, unsupported_keywords, validate
 
 _INT = re.compile(r"^\s*[+-]?[0-9]+\s*$")
 _INTFLOAT = re.compile(r"^\s*[+-]?[0-9]+\.0*\s*$")
@@ -122,9 +122,11 @@ def _fix(v: Any, s: Any, root: dict, path: tuple, ch: list[Change], o: Options, 
     if isinstance(v, dict):
         v = _fix_object(v, s, root, path, ch, o, depth)
     elif isinstance(v, list):
+        prefix = s.get("prefixItems") if isinstance(s.get("prefixItems"), list) else []
         items = s.get("items")
-        if isinstance(items, dict):
-            v = [_fix(x, items, root, path + (i,), ch, o, depth + 1) for i, x in enumerate(v)]
+        v = [_fix(x, prefix[i], root, path + (i,), ch, o, depth + 1) if i < len(prefix)
+             else _fix(x, items, root, path + (i,), ch, o, depth + 1) if isinstance(items, dict) else x
+             for i, x in enumerate(v)]
     if "enum" in s and isinstance(s["enum"], list) and not any(equal(v, e) for e in s["enum"]):
         new = _enum_match(v, s["enum"])
         if new is not _NO:
@@ -205,12 +207,18 @@ def _norm(x: str) -> str:
 def _fix_object(v: dict, s: dict, root: dict, path: tuple, ch: list[Change], o: Options, depth: int) -> dict:
     props = s.get("properties") if isinstance(s.get("properties"), dict) else {}
     required = set(s.get("required", [])) if isinstance(s.get("required"), list) else set()
+    pats = s.get("patternProperties") if isinstance(s.get("patternProperties"), dict) else {}
+    compiled = [(rx, sub) for p, sub in pats.items() if (rx := _regex(p)) is not None]
     out: dict = {}
     for k, val in v.items():
         sub = props.get(k)
-        if sub is None and isinstance(s.get("additionalProperties"), dict):
+        by_pattern = [ps for rx, ps in compiled if rx.search(k)]
+        if sub is None and len(by_pattern) == 1:
+            sub = by_pattern[0]  # repair only when exactly one pattern applies
+        known = k in props or bool(by_pattern)
+        if sub is None and not known and isinstance(s.get("additionalProperties"), dict):
             sub = s["additionalProperties"]
-        if k not in props and s.get("additionalProperties") is False and o.drop_extra:
+        if not known and s.get("additionalProperties") is False and o.drop_extra:
             ch.append(Change(path + (k,), "drop-unknown-property", val, None))
             continue
         if val is None and k in props and k not in required and not _accepts_null(props[k], root):

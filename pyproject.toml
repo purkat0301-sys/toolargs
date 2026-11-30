@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "toolargs"
-version = "0.1.0"
+version = "0.2.0"
 description = "Validate and repair LLM tool-call arguments against a JSON Schema: coerce '5' to 5, JSON strings to objects, fix enum case, and write error messages a model can act on. Zero dependencies; checked against jsonschema."
 readme = "README.md"
 license = { file = "LICENSE" }

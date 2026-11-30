@@ -151,8 +151,8 @@ def test_repair_off():
 
 
 def test_unsupported_keywords_are_reported():
-    r = check({"a": 1}, {"type": "object", "patternProperties": {"^a": {"type": "string"}}})
-    assert r.ok and "patternProperties" in r.warnings[0]
+    r = check({"a": 1}, {"type": "object", "unevaluatedProperties": False})
+    assert r.ok and "unevaluatedProperties" in r.warnings[0]
 
 
 def test_repairing_never_makes_a_valid_value_invalid():

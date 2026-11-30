@@ -8,6 +8,20 @@ The official suite (MIT, kept outside this repository and never copied here) is 
 
 **149 groups, 537 cases: 535 agree with the suite, 2 do not.** The two are `\p{L}`-style patterns (an ECMAScript feature; Python's `re` rejects them). Such a pattern is skipped and listed in `result.warnings`, so the two "invalid" cases are accepted.
 
+### 1b. 0.2.0: more keywords, same suite
+
+Run on 2026-11-30 (北京时间 13:30) against a fresh checkout of the suite (commit `e2a68a1`, 2026-11-16), once, after the new keywords were written. The suite files for `prefixItems` (inside `items.json`), `patternProperties`, `if-then-else`, `dependentRequired`, `dependentSchemas`, `propertyNames`, `minProperties`, `maxProperties` and `contains` were added to the run.
+
+```
+groups left out because they are for other drafts (compatibility field, version 2020): 46
+groups run: 228, skipped: 8  (skipped because of: {'format/external-schema tags': 6, 'unevaluatedProperties': 2})
+cases: 826, agree with the suite: 823, disagree: 3
+```
+
+The three disagreements are `\p{L}` patterns again (two in `pattern`, one in `patternProperties`): Python's `re` cannot read them, so they are skipped and reported in `result.warnings`. Per-file counts are in [eval-output.txt](eval-output.txt).
+
+Part A below was not extended to the new keywords; the random generator still produces only the 0.1.0 shapes. A re-run of `random_eval.py` on a new seed (41) gave 0 disagreements with `jsonschema` in part A, and one `optional-null` repair case left invalid in part B. The same case is left invalid by 0.1.0, so it is not caused by this change; it is not investigated yet.
+
 ## 2. The validator against `jsonschema` (`eval/random_eval.py`, part A)
 
 20000 random schemas (objects with required/optional/forbidden extra properties, arrays with limits and `uniqueItems`, strings with length and patterns, integers and numbers with bounds and `multipleOf`, enums, type lists, `anyOf`/`oneOf`/`allOf`/`not`) each with one instance that is mostly valid and sometimes not (11725 valid, 8275 invalid). Judge: `jsonschema` 4.26 (Draft 2020-12). **0 disagreements.**
@@ -33,6 +47,7 @@ Corruptions and checks were written by the same person, so this says the repairs
 ## Not covered
 
 - The keywords listed in the README's Limits; `format`; remote `$ref`.
+- Repair through `if/then/else`, `dependentSchemas` and `contains` (only `prefixItems` and `patternProperties` guide repair).
 - Real model output: no recorded tool calls from any model were used.
 - Repair inside `anyOf`/`oneOf` beyond the unit tests.
 - Performance on very large arguments.

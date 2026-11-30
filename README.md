@@ -73,16 +73,17 @@ Not repaired, on purpose: `"1,000"` (1 or 1000?), `"3.5"` for an integer, `"yes"
 
 <div align="center">
 <img src="docs/eval.svg" alt="agreement with the JSON-Schema-Test-Suite and jsonschema, and the repair results on random schemas" width="900">
+<br><sub>Image made for 0.1.0; the suite numbers below are for 0.2.0.</sub>
 </div>
 
-- **Validator against the official JSON-Schema-Test-Suite** (independent labelled cases, draft 2020-12 compatible groups with supported keywords): 535 of 537 cases agree. The two that do not use ECMAScript `\p{L}` in a pattern, which Python's `re` cannot read; such a pattern is skipped and reported, not guessed.
+- **Validator against the official JSON-Schema-Test-Suite** (independent labelled cases, draft 2020-12 compatible groups with supported keywords): 823 of 826 cases agree in 0.2.0, which added `prefixItems`, `patternProperties`, `if/then/else`, `dependentRequired`, `dependentSchemas`, `propertyNames`, `contains` and min/max properties (0.1.0: 535 of 537). The three that do not use ECMAScript `\p{L}` in a pattern or pattern property, which Python's `re` cannot read; such a pattern is skipped and reported, not guessed.
 - **Validator against `jsonschema`** on 20000 random schema/instance pairs (objects, arrays, scalars, enums, `anyOf`/`oneOf`/`allOf`/`not`, limits): 0 disagreements.
 - **Repair**, my own labels (I corrupted valid instances in nine known ways, so the original is the right answer): 4068 of 4068 corrupted instances came back exactly as they were. A valid instance came back unchanged 10638 of 10638 times. Values that only look repairable (`"1,000"`, `"yes"`, a wrong enum word, ...): 0 of 2640 were "repaired".
-- The corruptions and the checks were written by the same person, and only plain schemas were used for repair. Treat the repair numbers as "does what it says", not as how often a real model's mistake is covered. 53 unit tests on Python 3.10 to 3.13; the evals are not run in CI.
+- The corruptions and the checks were written by the same person, and only plain schemas were used for repair. Treat the repair numbers as "does what it says", not as how often a real model's mistake is covered. 63 unit tests on Python 3.10 to 3.13; the evals are not run in CI.
 
 ## Limits
 
-- Supported schema keywords are listed at the top of [src/toolargs/schema.py](src/toolargs/schema.py). Others (`prefixItems`, `patternProperties`, `if/then/else`, `dependentRequired`, `propertyNames`, `unevaluated*`, `contains`) are ignored and listed in `result.warnings`, so a call can pass here and fail a full validator.
+- Supported schema keywords are listed at the top of [src/toolargs/schema.py](src/toolargs/schema.py). Others (`unevaluated*`, `$dynamicRef`, pre-2020 `dependencies` and array-form `items`) are ignored and listed in `result.warnings`, so a call can pass here and fail a full validator.
 - Only local `$ref`s (`#/$defs/...`). `format` is not checked.
 - `pattern` uses Python's regular expressions, not ECMAScript's.
 - With `anyOf`/`oneOf` the first branch that works after repair is used; repair there is not part of the measurements above.
